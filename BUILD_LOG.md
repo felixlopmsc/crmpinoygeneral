@@ -129,18 +129,48 @@ believe a fee exists that neither the page nor the checkout has.
 
 ---
 
+---
+
+## 2026-12-09 (later still) — #29's stale text fixed, in code and in the PR body
+
+**Changed:** one comment in `app/page.tsx` on #29's branch, and #29's PR
+description. No behaviour. Pushed to `feat/founding-seat-stripe-link`
+(`61e7038..0272804`) with Felix's approval; **not merged** — merges are his.
+
+| Claim | How it was checked | Result |
+|---|---|---|
+| Doc comment no longer asserts the fee | read the file after editing | now reads "$49/mo locked for life, no setup fee", and records the dashboard verification plus "read the link in Stripe" for the next reader |
+| Diff is comment-only | `git diff` | 9 insertions / 2 deletions, every changed line inside the block comment |
+| PR body no longer asserts the fee | re-fetched the body from the API after the PATCH | stale phrase **0**, correction **1**, dated note **1**, paid-tier fees still stated **1**, footers intact |
+| It still merges into current `main` | `git merge-tree --write-tree` against `origin/main` @ `598e78f` | **clean**, exit 0 |
+| The merged page is coherent | inspected the merged `app/page.tsx` blob | founding block reads *"No setup fee — founding agencies onboard free"*; `the Solo-tier rate` **0**; Stripe URL **1**; "Claim a founding seat" **1** |
+| CI on the new head | Vercel commit statuses on `0272804` | **green on both projects** (`pinoygeneralcrm`, `crmpinoygeneral`) |
+
+**A count that nearly became a false finding, again.** The merged-result grep
+returned `+ $199 one-time setup fee` → **1**, which read as "#31's removal did not
+survive the merge". It is line 154 — the **Solo tier's** own setup fee in the
+`PLANS` array, which #31 deliberately kept. The founding block's line is gone and
+replaced. Third time this week a bare count pointed the wrong way; the fix each
+time was to print the surrounding lines before believing it.
+
+**What was NOT verified locally, stated plainly.** `node_modules` is absent in
+this container, so `npm run check` was not run — a lint "passing" without
+dependencies installed is one of the five "reported success, nothing happened"
+bugs this file exists to prevent. The change was verified structurally
+(comment delimiters balanced, no injected `*/`, the `const` line untouched) and
+then by **both Vercel builds**, which run `next build` and therefore typecheck.
+
+---
+
 ## Pending — fill in immediately after each step
 
 These are not done. Each line names the check that closes it.
 
-- [ ] **#29's stale text fixed.** Check: the `FOUNDING_SEAT_CHECKOUT_URL` doc
-      comment no longer says "+ $199 one-time setup", and #29's PR description
-      is corrected to match. One-line code change; the PR body is a separate edit.
-- [ ] **#29 merged** (Felix — merges to `main` are his). Then deployed.
-      Check: grep the live bundle for `buy.stripe.com/9B614o2OH89w4pl33YcAo00`
-      and record the bundle filename. Today that string is **0**, the correct
-      pre-merge baseline.
+- [ ] **#29 merged** (Felix — merges to `main` are his). It is green and merges
+      cleanly into `598e78f`; nothing is left blocking it.
+- [ ] **#29 deployed.** Check: grep the live bundle for
+      `buy.stripe.com/9B614o2OH89w4pl33YcAo00` and record the bundle filename.
+      Today that string is **0**, the correct pre-merge baseline.
 - [ ] **Button clicked on the live site** (Felix). Check: it opens the
-      $49/month checkout with no setup fee shown. The dashboard audit above
-      proves the link's configuration; only a click proves the deployed button
-      points at it.
+      $49/month checkout with no setup fee shown. The dashboard audit proved the
+      link's configuration; only a click proves the deployed button points at it.
