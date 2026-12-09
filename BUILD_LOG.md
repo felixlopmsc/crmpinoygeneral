@@ -162,15 +162,44 @@ then by **both Vercel builds**, which run `next build` and therefore typecheck.
 
 ---
 
+---
+
+## 2026-12-09 — #29 merged and deployed; the founding CTA now takes money
+
+**Changed:** Felix merged #29 as **`82ed738`**. `main` head = `82ed738`, both
+Vercel projects green. All three reviewed PRs (#31, #30, #29) are now live.
+
+| Claim | How it was checked | Result |
+|---|---|---|
+| #29 is on `main` | `git merge-base --is-ancestor` against `origin/main` | yes — `82ed738`, "Merge pull request #29" |
+| CI on the merge commit | Vercel commit statuses | **green on both** (`pinoygeneralcrm`, `crmpinoygeneral`) |
+| **The link shipped** | occurrence count in the live agilams.com HTML | `buy.stripe.com/9B614o2OH89w4pl33YcAo00` → **2** (one visible: server HTML + RSC payload) |
+| **It is the button's `href`, not loose text** | printed 200 chars of context around **both** occurrences | `<a href="https://buy.stripe.com/9B614o2OH89w4pl33YcAo00" class="flex-shrink-0"><button …>` — wired, in both the HTML and the RSC payload |
+| The CTA still reads right | same | "Claim a founding seat" → **2** |
+| #31 survived #29 landing on top | same | `No setup fee` **2**; `the Solo-tier rate` **0**; Solo `$199` / Agency `$499` / Multi-Office `$999` one-time setup fee **2 each** — paid tiers untouched |
+| #30 survived too | same | `/terms` **2**, `/privacy` **2** |
+
+**The number that confirms the whole thing: `#book-demo` went 11 → 9.** Before
+the merge it was 11; now 9. One visible CTA counts twice (HTML + RSC), so a
+delta of exactly 2 means **precisely one** anchor changed from the demo scroll to
+the Stripe checkout — no more, no less. A bare "the URL is present" would not
+have ruled out the button still pointing at `#book-demo` with the URL sitting
+somewhere else on the page. The before/after delta does.
+
+**The copy and the checkout finally agree.** The page says *"No setup fee —
+founding agencies onboard free"* immediately above a button that opens a
+checkout carrying one `$49.00 USD / month` line item and no one-time charge.
+That was the review's original blocking objection to #29, and it is now closed
+from both ends: the dashboard audit proved the link, this proves the button.
+
+---
+
 ## Pending — fill in immediately after each step
 
-These are not done. Each line names the check that closes it.
+One item left, and it is the only one a session cannot do.
 
-- [ ] **#29 merged** (Felix — merges to `main` are his). It is green and merges
-      cleanly into `598e78f`; nothing is left blocking it.
-- [ ] **#29 deployed.** Check: grep the live bundle for
-      `buy.stripe.com/9B614o2OH89w4pl33YcAo00` and record the bundle filename.
-      Today that string is **0**, the correct pre-merge baseline.
-- [ ] **Button clicked on the live site** (Felix). Check: it opens the
-      $49/month checkout with no setup fee shown. The dashboard audit proved the
-      link's configuration; only a click proves the deployed button points at it.
+- [ ] **Button clicked on the live site** (Felix). Check: clicking "Claim a
+      founding seat" on agilams.com opens the $49/month Stripe checkout with no
+      setup fee shown. Everything above proves the button is wired to the right
+      URL and that the URL is configured correctly — **a click is still the only
+      thing that proves the two work together end to end.**
