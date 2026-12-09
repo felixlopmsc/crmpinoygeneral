@@ -45,23 +45,73 @@ concept produces a false negative.
 
 ---
 
+---
+
+## 2026-12-09 — #31 and #30 merged and deployed · #29 still open
+
+**Changed:** `main` now carries #31 and #30. #29 untouched. Nothing else pushed.
+
+Every row below was measured against the live site after the deploy, not
+predicted from the diff.
+
+| Claim | How it was checked | Result |
+|---|---|---|
+| #31 actually merged | `gh api` on the PR, not a listing | `merged: true`, merge commit **`2b03e25`** |
+| #30 actually merged | same | `merged: true`, merge commit **`598e78f`**; `main` head = **`598e78f`** |
+| It reached production | Vercel deployment list | `dpl_9cQdML4N…` at `598e78f`, state **READY** |
+| **Paid-tier setup fees survived #31** | occurrence counts in the live home page (160,706 chars) | `$199`, `$499`, `$999 one-time setup fee` → **2 each**. This was the review's main worry about #31 and it holds: the fee is gone only from the founding tier |
+| Old founding setup-fee line gone | same | `the Solo-tier rate` → **0** |
+| Founding exemption live | same | `No setup fee` → **2** |
+| Footnote live | read the rendered text | *"Founding agencies pay no setup fee. On other tiers the setup fee is billed once at onboarding, not monthly. Data migration available as a one-time service…"* |
+| #30's footer links live | same page | `/terms` **2**, `/privacy` **2**, `Terms of Service` **2**, `Privacy Policy` **2**, `info@pinoygeneralinsurance.com` **4** |
+| `/terms` returns 200 | fetched it | **200**, `x-matched-path: /terms`, `x-vercel-cache: PRERENDER`. Fees section names Stripe, governing law is California |
+| `/privacy` returns 200 | fetched it | **200**, `x-matched-path: /privacy`, prerendered |
+| #30's five required sections render | read the rendered page, not grepped for keywords | all five: Supabase **`us-west-2`, Oregon**; "How long we keep it"; 5-row subprocessor table (Supabase, Vercel, Stripe, Sentry, Dreamlit); "California privacy rights" (CCPA/CPRA); contact |
+| **#29 correctly NOT live** | same page | `buy.stripe.com` → **0**, `#book-demo` → **11**. The CTA still scrolls to the demo form, which is what an unmerged #29 should look like |
+
+The last row is a negative control, and it is the one that makes the rest
+trustworthy: the same measurement that found #31 and #30 shipped also found #29
+absent. A method that reported everything present would have proved nothing.
+
+**Counts of 2 are not duplicates.** Next.js serves each string once in the
+server-rendered HTML and once in the RSC payload in the same document, so `2` is
+the expected figure for one visible occurrence.
+
+**The Stripe dashboard audit could not be done from this session.** Reported
+rather than worked around:
+
+- There is **no Stripe tool** in this session. Searched the tool surface; the
+  only billing-shaped connectors are Beehiiv and Fourthwall.
+- The dashboard is an authenticated web app behind Felix's login, and
+  `buy.stripe.com` is **not on this environment's network allowlist** — a fetch
+  failed at DNS (`getaddrinfo ENOTFOUND`).
+- I did not request an allowlist change (a hosted checkout is client-rendered,
+  so a fetch would likely return a JavaScript shell, not the price) and did not
+  request a Stripe API key (a live payments credential stored on the environment
+  is disproportionate for checking one $49 price).
+
+So that item stays open below, with Felix as the only person who can close it.
+Per the original instruction it also **gates #29**: if the link carries one
+recurring $49 price and no one-time line item, #29's only remaining defect is
+stale text.
+
+---
+
 ## Pending — fill in immediately after each step
 
 These are not done. Each line names the check that closes it.
 
-- [ ] **#31 merged.** Check: `main`'s `app/page.tsx` shows no setup-fee line in
-      the `$49` founding block, and the footnote carries the exemption.
-- [ ] **#30 merged.** Check: `/terms` and `/privacy` return 200 on the live site
-      and the footer links to both plus the contact address.
-- [ ] **Stripe link audited** (Felix — no Stripe access from a session). Check:
-      link `9B614o2OH89w4pl33YcAo00` in the Stripe dashboard carries **one
-      recurring $49 price and no one-time line item**. If it does, #29's only
-      remaining defect is stale text.
+- [ ] **Stripe link audited** (Felix — not possible from a session, see above).
+      Check: link `9B614o2OH89w4pl33YcAo00` in the Stripe dashboard carries
+      **one recurring $49 price and no one-time line item**, is in **live** mode,
+      and is active. If so, #29's only remaining defect is stale text.
 - [ ] **#29's stale text fixed.** Check: the `FOUNDING_SEAT_CHECKOUT_URL` doc
-      comment no longer says "+ $199 one-time setup".
+      comment no longer says "+ $199 one-time setup" — #31 abolished that fee for
+      the founding tier, and it is now verified gone from the live page.
 - [ ] **#29 merged and deployed.** Check: grep the live bundle for
       `buy.stripe.com/9B614o2OH89w4pl33YcAo00` and record the bundle filename.
+      Today that string is **0**, which is the correct pre-merge baseline.
 - [ ] **Button clicked on the live site** (Felix). Check: it opens the $49
-      recurring checkout, with no setup fee shown. This is the verification that
+      recurring checkout with no setup fee shown. This is the verification that
       counts — a deployed bundle containing the URL proves the link shipped, not
       that the checkout is right.
