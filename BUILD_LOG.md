@@ -97,21 +97,50 @@ stale text.
 
 ---
 
+---
+
+## 2026-12-09 (later) — Stripe link audited by Felix: **clean**
+
+**Changed:** nothing. This closes the item that gated #29.
+
+Felix opened the link in the Stripe dashboard and sent the page. Read off it:
+
+| Claim | How it was checked | Result |
+|---|---|---|
+| It is the same link | URL on the payment-link page | `https://buy.stripe.com/9B614o2OH89w4pl33YcAo00` — exact match for the literal in #29 |
+| **One line item, no setup fee** | the Products table on that page | **one row only** — "Agila Founding Agency", `$49.00 USD / month`, quantity 1, adjustable quantity No. **No `$199` line item exists** |
+| $49 and recurring | page header and product row | `$49.00 USD / month` in both |
+| Active | Details block | `Status: Active`, created Sep 25 |
+| Live mode | no test-mode banner on the page; URL carries no `test_` prefix | **live** |
+| Right Stripe account | the link is present in the signed-in account | confirmed. The account's $0.00 gross volume is consistent with an offer nobody has bought yet, not with a wrong account |
+
+**So the review's blocking defect on #29 is now narrowed, not cleared.** The
+*checkout* is correct — it charges $49/month and nothing else, which is exactly
+what #31's "no setup fee" copy promises. What remains is that #29's own text
+still describes the old pricing:
+
+- the `FOUNDING_SEAT_CHECKOUT_URL` doc comment says "+ $199 one-time setup"
+- #29's PR description says the same
+
+That text is now wrong in two directions at once: #31 abolished the founding
+setup fee in the UI (verified live above), and the Stripe link never charged it.
+Nobody would be overcharged — but the next person reading that comment would
+believe a fee exists that neither the page nor the checkout has.
+
+---
+
 ## Pending — fill in immediately after each step
 
 These are not done. Each line names the check that closes it.
 
-- [ ] **Stripe link audited** (Felix — not possible from a session, see above).
-      Check: link `9B614o2OH89w4pl33YcAo00` in the Stripe dashboard carries
-      **one recurring $49 price and no one-time line item**, is in **live** mode,
-      and is active. If so, #29's only remaining defect is stale text.
 - [ ] **#29's stale text fixed.** Check: the `FOUNDING_SEAT_CHECKOUT_URL` doc
-      comment no longer says "+ $199 one-time setup" — #31 abolished that fee for
-      the founding tier, and it is now verified gone from the live page.
-- [ ] **#29 merged and deployed.** Check: grep the live bundle for
-      `buy.stripe.com/9B614o2OH89w4pl33YcAo00` and record the bundle filename.
-      Today that string is **0**, which is the correct pre-merge baseline.
-- [ ] **Button clicked on the live site** (Felix). Check: it opens the $49
-      recurring checkout with no setup fee shown. This is the verification that
-      counts — a deployed bundle containing the URL proves the link shipped, not
-      that the checkout is right.
+      comment no longer says "+ $199 one-time setup", and #29's PR description
+      is corrected to match. One-line code change; the PR body is a separate edit.
+- [ ] **#29 merged** (Felix — merges to `main` are his). Then deployed.
+      Check: grep the live bundle for `buy.stripe.com/9B614o2OH89w4pl33YcAo00`
+      and record the bundle filename. Today that string is **0**, the correct
+      pre-merge baseline.
+- [ ] **Button clicked on the live site** (Felix). Check: it opens the
+      $49/month checkout with no setup fee shown. The dashboard audit above
+      proves the link's configuration; only a click proves the deployed button
+      points at it.
