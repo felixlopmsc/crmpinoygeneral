@@ -70,8 +70,15 @@ export const metadata: Metadata = {
 
 /**
  * Stripe payment link for the founding-agency offer ($49/mo locked for life,
- * + $199 one-time setup). Hosted by Stripe; there is no billing integration in
- * this app, so this link is the entire purchase path.
+ * no setup fee). Hosted by Stripe; there is no billing integration in this
+ * app, so this link is the entire purchase path.
+ *
+ * Verified in the Stripe dashboard 2026-12-09: this link carries exactly one
+ * line item -- $49.00 USD/month, quantity 1 -- and no one-time charge. An
+ * earlier draft of this comment said "+ $199 one-time setup". That fee was
+ * never configured on the link, and #31 removed it from the founding tier on
+ * the page too, so the sentence was wrong in both directions. Do not
+ * reintroduce it from memory; read the link in Stripe.
  *
  * Consequence worth knowing before anyone adds a seat counter to the banner:
  * nothing in this codebase or database learns that a seat was sold. Stripe is
